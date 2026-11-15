@@ -5,8 +5,14 @@ local runtime = require("praxo.runtime")
 
 local M = {}
 
-function M.func_tool(name, description, func)
-  return { name = name, description = description, invoke = func }
+function M.func_tool(name, description, func, parameters, risk)
+  return {
+    name = name,
+    description = description,
+    invoke = func,
+    parameters = parameters,
+    risk = risk,
+  }
 end
 
 function M.tool_registry()
@@ -28,7 +34,16 @@ end
 function M.tool_specs(registry)
   local out = {}
   for _, tool in pairs(registry.tools) do
-    out[#out + 1] = models.tool_spec({ name = tool.name, description = tool.description })
+    if type(tool.spec) == "function" then
+      out[#out + 1] = tool.spec()
+    else
+      out[#out + 1] = models.tool_spec({
+        name = tool.name,
+        description = tool.description,
+        parameters = tool.parameters,
+        risk = tool.risk,
+      })
+    end
   end
   table.sort(out, function(a, b) return a.name < b.name end)
   return out
@@ -53,6 +68,17 @@ function M.agent_options(model)
     max_steps = 8,
     max_tokens = 0,
     tool_choice = nil,
+    middleware = {},
+    allowed_tools = {},
+    cancellation = nil,
+    on_stream = nil,
+    max_parallel_tools = 1,
+    batch_invoke = nil,
+    interrupt_on = {},
+    on_interrupt_decision = nil,
+    on_interrupt = nil,
+    require_policy = false,
+    require_tool_scope = false,
   }
 end
 
@@ -67,15 +93,183 @@ local function authorize(options, action)
   if not options.policy then return end
   local decision = options.policy(action)
   if not (decision and decision.allowed) then
-    errors.raise("POLICY_ERROR", "policy denied the action")
+    errors.raise("AGENT_POLICY_DENIED", "policy denied the action")
   end
 end
 
-local function invoke_tool(options, call, run_id, session_id)
+local function allowed(options, name)
+  if #(options.allowed_tools or {}) == 0 then return true end
+  for _, item in ipairs(options.allowed_tools) do
+    if item == name then return true end
+  end
+  return false
+end
+
+local invoke_tool
+
+local function apply_interrupt(options, call, run_id, session_id)
+  local wanted = false
+  for _, name in ipairs(options.interrupt_on or {}) do
+    if name == call.name then wanted = true end
+  end
+  if not wanted then return { call = call, skip = false } end
+  if not options.on_interrupt_decision and not options.on_interrupt then
+    errors.raise("AGENT_INTERRUPT_UNHANDLED", "agent: approval handler not configured")
+  end
+  emit(options, "tool.interrupt", session_id, run_id, {
+    name = call.name, arguments = call.arguments or {},
+  })
+  local interrupt = models.interrupt({
+    run_id = run_id, session_id = session_id, call = call,
+  })
+  if options.on_interrupt_decision then
+    local decision = options.on_interrupt_decision(interrupt) or {}
+    local action = decision.action or ""
+    if action == models.INTERRUPT_APPROVE then
+      return { call = call, skip = false }
+    elseif action == models.INTERRUPT_EDIT then
+      if decision.arguments == nil then
+        errors.raise("AGENT_INTERRUPT_DECISION_INVALID", "agent: edit requires arguments")
+      end
+      call.arguments = decision.arguments
+      return { call = call, skip = false }
+    elseif action == models.INTERRUPT_REJECT then
+      errors.raise("AGENT_APPROVAL_DENIED",
+        "agent: tool call denied by approval: " .. call.name .. ": " .. (decision.reason or ""))
+    elseif action == models.INTERRUPT_RESPOND then
+      return { call = call, skip = true, value = decision.response or "" }
+    end
+    errors.raise("AGENT_INTERRUPT_DECISION_INVALID",
+      "agent: invalid interrupt decision: " .. action)
+  end
+  if not options.on_interrupt(interrupt) then
+    errors.raise("AGENT_APPROVAL_DENIED",
+      "agent: tool call denied by approval: " .. call.name)
+  end
+  return { call = call, skip = false }
+end
+
+local function check_cancelled(options)
+  if not options.cancellation then return end
+  local cancelled = options.cancellation
+  if type(cancelled) == "function" then cancelled = cancelled() end
+  if cancelled then
+    errors.raise("AGENT_CANCELLED", "run cancelled")
+  end
+end
+
+local function emit_stream(options, run_id, session_id, kind, step, data)
+  if not options.on_stream then return end
+  local ok = pcall(options.on_stream, models.stream_part({
+    run_id = run_id, session_id = session_id, kind = kind, step = step, data = data,
+  }))
+  if not ok then
+    errors.raise("STREAM_ERROR", "stream callback failed")
+  end
+end
+
+local function prepare_batch(options, calls, run_id, session_id)
+  local prepared = {}
+  for _, call in ipairs(calls) do
+    local original_name = call.name
+    local original_arguments = call.arguments
+    if not allowed(options, original_name) then
+      errors.raise("AGENT_TOOL_NOT_ALLOWED", "tool " .. original_name .. " is not allowed")
+    end
+    authorize(options, models.action({
+      kind = "tool.invoke", session_id = session_id,
+      tool_name = original_name, arguments = original_arguments,
+    }))
+    for _, middleware in ipairs(options.middleware or {}) do
+      if middleware.before_tool then call = middleware.before_tool(call) or call end
+    end
+    if not allowed(options, call.name) then
+      errors.raise("AGENT_TOOL_NOT_ALLOWED", "tool " .. call.name .. " is not allowed")
+    end
+    local interrupt = apply_interrupt(options, call, run_id, session_id)
+    call = interrupt.call
+    if interrupt.skip then
+      prepared[#prepared + 1] = {
+        call = call, skip = true, value = interrupt.value,
+      }
+    else
+      if call.name ~= original_name or call.arguments ~= original_arguments then
+        authorize(options, models.action({
+          kind = "tool.invoke", session_id = session_id,
+          tool_name = call.name, arguments = call.arguments,
+        }))
+      end
+      if not options.tools then errors.raise("TOOL_NOT_FOUND", "tool is not registered") end
+      local tool = M.get_tool(options.tools, call.name)
+      emit(options, "tool.call", session_id, run_id, {
+        name = call.name, arguments = call.arguments or {},
+      })
+      prepared[#prepared + 1] = { tool = tool, call = call }
+    end
+  end
+  return prepared
+end
+
+local function invoke_tools(options, calls, run_id, session_id)
+  if options.batch_invoke then
+    local prepared = prepare_batch(options, calls, run_id, session_id)
+    local active = {}
+    for _, entry in ipairs(prepared) do
+      if not entry.skip then active[#active + 1] = entry end
+    end
+    local results = options.batch_invoke(active, options.max_parallel_tools or 1)
+    local messages_out = {}
+    local result_index = 1
+    for _, entry in ipairs(prepared) do
+      local value
+      if entry.skip then
+        value = entry.value
+      else
+        value = results[result_index]
+        result_index = result_index + 1
+      end
+      messages_out[#messages_out + 1] = models.message_tool(
+        json.encode(value), entry.call.id or ""
+      )
+    end
+    return messages_out
+  end
+  local messages_out = {}
+  for _, call in ipairs(calls) do
+    check_cancelled(options)
+    messages_out[#messages_out + 1] = invoke_tool(options, call, run_id, session_id)
+    check_cancelled(options)
+  end
+  return messages_out
+end
+
+invoke_tool = function(options, call, run_id, session_id)
+  local original_name = call.name
+  local original_arguments = call.arguments
+  if not allowed(options, original_name) then
+    errors.raise("AGENT_TOOL_NOT_ALLOWED", "tool " .. original_name .. " is not allowed")
+  end
   authorize(options, models.action({
     kind = "tool.invoke", session_id = session_id,
-    tool_name = call.name, arguments = call.arguments,
+    tool_name = original_name, arguments = original_arguments,
   }))
+  for _, middleware in ipairs(options.middleware or {}) do
+    if middleware.before_tool then call = middleware.before_tool(call) or call end
+  end
+  if not allowed(options, call.name) then
+    errors.raise("AGENT_TOOL_NOT_ALLOWED", "tool " .. call.name .. " is not allowed")
+  end
+  local interrupt = apply_interrupt(options, call, run_id, session_id)
+  call = interrupt.call
+  if interrupt.skip then
+    return models.message_tool(json.encode(interrupt.value), call.id or "")
+  end
+  if call.name ~= original_name or call.arguments ~= original_arguments then
+    authorize(options, models.action({
+      kind = "tool.invoke", session_id = session_id,
+      tool_name = call.name, arguments = call.arguments,
+    }))
+  end
   if not options.tools then
     errors.raise("TOOL_NOT_FOUND", "tool is not registered")
   end
@@ -87,7 +281,31 @@ local function invoke_tool(options, call, run_id, session_id)
   return models.message_tool(json.encode(value), call.id or "")
 end
 
+local function before_run(options, entered, run_id, prompt)
+  for _, middleware in ipairs(options.middleware or {}) do
+    entered[#entered + 1] = middleware
+    if middleware.before_run then middleware.before_run({ run_id = run_id, prompt = prompt }) end
+  end
+end
+
+local function after_run(options, entered, result, err)
+  local first = nil
+  for _, middleware in ipairs(entered) do
+    if middleware.after_run then
+      local ok, caught = pcall(middleware.after_run, result, err)
+      if not ok and first == nil then first = caught end
+    end
+  end
+  return first
+end
+
 function M.run_agent(options, session, prompt)
+  if options.require_policy and not options.policy then
+    errors.raise("AGENT_INVALID_OPTIONS", "agent: require policy: policy is required")
+  end
+  if options.require_tool_scope and #(options.allowed_tools or {}) == 0 then
+    errors.raise("AGENT_INVALID_OPTIONS", "agent: require tool scope: allowed_tools must not be empty")
+  end
   local max_steps = (options.max_steps or 0) > 0 and options.max_steps or 8
   local run_id = "run-" .. tostring(math.floor(os.time() * 1000))
   local messages = {}
@@ -97,9 +315,18 @@ function M.run_agent(options, session, prompt)
   end
   messages[#messages + 1] = models.message_text(models.USER, prompt or "")
   local usage = models.usage()
+  local entered = {}
+  local startup_ok, startup_error = pcall(before_run, options, entered, run_id, prompt)
+  if not startup_ok then
+    after_run(options, entered, nil, startup_error)
+    error(startup_error)
+  end
   emit(options, "run.started", session.id, run_id)
+  emit_stream(options, run_id, session.id, "values", 0, prompt)
+  local after_run_invoked = false
   local ok, result = pcall(function()
     for step = 1, max_steps do
+      check_cancelled(options)
       authorize(options, models.action({ kind = "model.generate", session_id = session.id }))
       if options.context then
         local compacted, context_ok = runtime.compact_context(options.context, messages)
@@ -112,6 +339,7 @@ function M.run_agent(options, session, prompt)
         tool_choice = options.tool_choice,
       })
       local response = options.model.generate(request)
+      check_cancelled(options)
       usage = models.usage_plus(usage, response.usage or models.usage())
       local total = (usage.input_tokens or 0) + (usage.output_tokens or 0)
       if (options.max_tokens or 0) > 0 and total > options.max_tokens then
@@ -121,18 +349,25 @@ function M.run_agent(options, session, prompt)
       messages[#messages + 1] = message
       local calls = message.tool_calls or {}
       if #calls == 0 then
-        emit(options, "run.completed", session.id, run_id)
-        return models.run_result({
+        emit_stream(options, run_id, session.id, "messages", step, message.content or "")
+        local outcome = models.run_result({
           run_id = run_id, output = message.content or "", steps = step, usage = usage,
         })
+        after_run_invoked = true
+        local cleanup_error = after_run(options, entered, outcome, nil)
+        if cleanup_error ~= nil then error(cleanup_error) end
+        emit(options, "run.completed", session.id, run_id)
+        return outcome
       end
-      for _, call in ipairs(calls) do
-        messages[#messages + 1] = invoke_tool(options, call, run_id, session.id)
+      local tool_messages = invoke_tools(options, calls, run_id, session.id)
+      for _, tool_message in ipairs(tool_messages) do
+        messages[#messages + 1] = tool_message
       end
     end
     errors.raise("AGENT_MAX_STEPS", "maximum steps")
   end)
   if not ok then
+    if not after_run_invoked then after_run(options, entered, nil, result) end
     local message = type(result) == "table" and (result.message or tostring(result)) or tostring(result)
     emit(options, "run.failed", session.id, run_id, { error = message })
     error(result)
