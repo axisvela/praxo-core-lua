@@ -1,5 +1,49 @@
 # Lua Core Release Notes
 
+## 0.9.0 - 2026-11-26
+
+Source tag `lua/v0.9.0`.
+
+- Minor release for AI-native reference applications, scenario tutorials, and the Go examples layout refresh.
+
+## 0.8.1 - 2026-11-21
+
+Source tag `lua/v0.8.1`.
+
+### Changed
+
+- Expanded the LuaRocks rockspec description and README with Features, examples,
+  and Limits. No public API or wire change.
+
+## 0.8.0 - 2026-11-20
+
+Source tag `lua/v0.8.0`.
+
+### Added
+
+- Process plugin host and provider streaming updates.
+
+## 0.7.2 - 2026-11-18
+
+Source tag `lua/v0.7.2`; LuaRocks publication follows the release workflow.
+
+### Added
+
+- Representative-chain, advanced-delegation, and the expanded task-oriented
+  example index, including MCP, OTel/Harmovela, and governance checks.
+- Registry README links for the current example set.
+
+### Compatibility
+
+- No public API or wire change; `SPEC_VERSION` remains `0.2.0`.
+
+
+## 0.7.1 - 2026-11-15
+
+### Changed
+
+- Expanded the registry README with a Get started section and a task-oriented example index.
+
 ## 0.7.0 - 2026-11-15
 
 Source tag `lua/v0.7.0`. Rockspec `0.7.0-1`.

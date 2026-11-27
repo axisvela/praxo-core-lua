@@ -6,15 +6,43 @@ hooks, typed events, memory, checkpoints, context budgets, middleware, JSON
 Schema validation, plugin manifest parsing, and human-in-the-loop interrupt
 decisions.
 
-The normative contract is [`spec/`](../../spec/README.md); Go remains the
-reference implementation.
+## Features
+
+- A native Lua 5.4 agent loop with tool registration and dispatch.
+- Policy hooks, tool scope, HITL decisions, events, memory, context budgets,
+  middleware, checkpoints, and a JSON Schema subset.
+- OpenAI-compatible, Anthropic, and Gemini adapters with SSE streaming.
+- MCP, OpenTelemetry, Harmovela, retriever, and synchronous delegation seams.
+- Caller-provided batch tool dispatch; the Core does not create threads.
+- MIT-licensed and Lua standard library only.
+
+## Limits
+
+- Core is an execution framework, not a model provider, hosted agent service,
+  crawler, workflow engine, or production sandbox.
+- Parallel tools use caller-provided batch callbacks; the Core does not create
+  threads.
+- Checkpoints are recovery hints, not transactions. Core does not provide
+  durable execution, exactly-once effects, or an effect ledger.
+- Provider credentials, authentication, retries, and durable state remain
+  application-owned.
+- Go remains the reference implementation; full Go feature parity is not
+  claimed.
+
+This repository is the dedicated Lua source repository. The canonical framework
+repository remains [`axisvela/praxo-core`](https://github.com/axisvela/praxo-core).
+
+The normative contract is [`spec/`](https://github.com/axisvela/praxo-core/blob/main/spec/README.md);
+Go remains the reference implementation.
+
+## Package
 
 - `SPEC_VERSION`: `0.2.0`
-- Core version: `0.7.0`
+- Core version: `0.9.0-1`
 - Tier: core
 - License: MIT
 - Dependencies: Lua standard library only
-- LuaRocks page: `praxo-core@0.4.1-1` published with the optional
+- LuaRocks page: `praxo-core@0.9.0-1` published with the optional
   OpenAI-compatible adapter. Releases are built and published by
   `.github/workflows/lua-release.yml`
 
@@ -22,8 +50,47 @@ reference implementation.
 
 - Registry introduction: [REGISTRY.md](https://github.com/axisvela/praxo-core/blob/main/language/lua/REGISTRY.md)
 - Machine-readable entry: [llms.txt](https://github.com/axisvela/praxo-core/blob/main/language/lua/llms.txt) and [llms.md](https://github.com/axisvela/praxo-core/blob/main/language/lua/llms.md)
+- [Examples](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples): runnable language-specific examples.
 - Coding-agent contract: [docs/getting-started/coding-agents.md](https://github.com/axisvela/praxo-core/blob/main/docs/getting-started/coding-agents.md)
 - Registry: [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core)
+- Community: [X](https://x.com/axisvela) · [Weibo](https://weibo.com/u/1936025761) · [LinkedIn](https://www.linkedin.com/company/axisvela/) · [Facebook](https://www.facebook.com/profile.php?id=61596905732406) · [YouTube](https://www.youtube.com/@axisvela) · [Discord](https://discord.com/channels/1575163993767809064/1575164343148875977) · [GitHub Discussions](https://github.com/axisvela/praxo-core/discussions) · [GitHub Issues](https://github.com/axisvela/praxo-core/issues) · [Documentation](https://axisvela.github.io/praxo-core/) · [Architect](https://axisvela.architect.pub)
+
+## Get started
+
+Install the published package:
+
+```bash
+luarocks install praxo-core 0.8.1-1
+```
+
+Then run the smallest deterministic example:
+
+- [Consumer starter](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/consumer): explicit tool scope and a deny check.
+- [Live model](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/live-model): connect an OpenAI-compatible endpoint and register `get_time`.
+
+See the [Lua documentation](https://axisvela.github.io/praxo-core/languages/lua/) for the full API and the
+[language matrix](https://axisvela.github.io/praxo-core/languages/matrix/) for
+current scope.
+
+## Examples
+
+Runnable examples live under [`language/lua/examples`](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples).
+
+| Goal | Example |
+| --- | --- |
+| Install and deny one unsafe call | [consumer](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/consumer) |
+| Connect a real model | [live-model](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/live-model) |
+| Connect MCP tools | [mcp](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/mcp) |
+| Validate structured output | [structured-output](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/structured-output) |
+| Stream a response | [streaming](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/streaming) |
+| Add identity and policy | [identity-policy](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/identity-policy) |
+| Persist checkpoints | [checkpoint](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/checkpoint) |
+| Run behind HTTP | [service](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/service) |
+| Approve or edit a tool call | [hitl](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/hitl) |
+| Resume a multi-turn session | [session-checkpoint](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/session-checkpoint) |
+| Retry transient failures | [retry](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/retry) |
+| Add provider fallback | [provider-fallback](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/provider-fallback) |
+| Observe agent events | [event-sink](https://github.com/axisvela/praxo-core/tree/main/language/lua/examples/event-sink) |
 
 ## Install
 
@@ -44,16 +111,19 @@ threads. `praxo.sse.parse` rejects truncated and half-packet streams.
 
 ## Build and test
 
+The conformance runner, API snapshot check, and native tests live in the
+[framework repository](https://github.com/axisvela/praxo-core/tree/main/language/lua).
+Install or build this repository with:
+
 ```bash
-lua language/lua/conformance/run.lua
-python language/lua/api-snapshot.py --check
-lua language/lua/tests/run.lua
+luarocks make praxo-core-0.9.0-1.rockspec
+luarocks install praxo-core 0.9.0-1
 ```
 
 ## Quickstart
 
 ```lua
-package.path = "language/lua/?.lua;lua/?/init.lua;" .. package.path
+package.path = "?.lua;?/init.lua;" .. package.path
 local agent = require("praxo.agent")
 local models = require("praxo.models")
 
@@ -74,12 +144,31 @@ options.tools = registry
 options.max_steps = 8
 ```
 
+## Model Adapters
+
+- `praxo.adapters.openai_compatible` for OpenAI, DeepSeek, Kimi/Moonshot, and
+  other OpenAI-compatible endpoints.
+- `praxo.adapters.anthropic` for the Anthropic Messages API, including `stream` SSE reassembly.
+- `praxo.adapters.gemini` for the Gemini generateContent API.
+
+Each adapter accepts an injectable `transport` function for deterministic tests.
+`openai_compatible` also exposes `stream(request, on_delta)`, which sets
+`stream: true`, parses SSE, reassembles content, fragmented tool calls, usage,
+and `finish_reason`, and calls the delta callback. Inject `stream_transport` to
+return raw SSE text; set `on_delta` on the agent options to use it.
+
+## MCP Client
+
+praxo.adapters.mcp implements MCP initialize, paginated tool listing, and
+tool calls over an injected transport callback.
+
 ## Harmovela Event Sink
 
-`praxo.harmovela_sink` posts each event to `{base_url}/events`.
+`praxo.adapters.harmovela_sink` posts each event to `{base_url}/events`.
+The old `praxo.harmovela_sink` path remains as a compatibility wrapper.
 
 ```lua
-local harmovela = require("praxo.harmovela_sink")
+local harmovela = require("praxo.adapters.harmovela_sink")
 options.events = harmovela.new({
   base_url = "http://127.0.0.1:8790/aep/api",
 })
@@ -93,11 +182,10 @@ exactly-once delivery. Use HTTPS and filter sensitive event data first.
 ## Layout
 
 - `praxo/` package source.
-- `conformance/run.lua` vector runner.
-- `api-snapshot.py` and `api/` public API snapshot.
-- `tests/run.lua` test suite.
+- `api/` public API snapshots.
+- `praxo-core-0.9.0-1.rockspec` build descriptor.
 
 ## Release
 
-Tag shape: `lua/v0.4.1`. The tag targets `SPEC_VERSION` `0.2.0`. See
+Tag shape: `v0.9.0`. The tag targets `SPEC_VERSION` `0.2.0`. See
 [CHANGELOG.md](CHANGELOG.md) for per-release changes and compatibility notes.
