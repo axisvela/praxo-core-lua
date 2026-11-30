@@ -2,14 +2,14 @@ package = "praxo-core"
 version = "0.9.1-1"
 
 source = {
-  url = "git+https://github.com/axisvela/praxo-core-lua.git",
-  tag = "v0.9.1",
+  url = "git+https://github.com/axisvela/praxo-core.git",
+  tag = "lua/v0.9.1",
 }
 
 description = {
-  summary = "Embeddable, policy-governed native Lua 5.4 AI agent framework",
+  summary = "PRAXO-CORE (praxocore): embeddable, policy-governed native Lua 5.4 AI agent framework",
   detailed = [[
-    PRAXO-CORE for Lua is an embeddable, MIT-licensed agent framework. This
+    PRAXO-CORE (praxocore) for Lua is an embeddable, MIT-licensed agent framework. This
     rock is its native Lua 5.4 Core: an agent loop with tool registration and
     dispatch, policy hooks, typed events, memory, checkpoints, context budgets,
     middleware, JSON Schema validation, plugin manifest parsing, and
@@ -83,25 +83,26 @@ dependencies = {
 build = {
   type = "builtin",
   modules = {
-    ["praxo.agent"] = "praxo/agent.lua",
-    ["praxo.errors"] = "praxo/errors.lua",
-    ["praxo.json"] = "praxo/json.lua",
-    ["praxo.jsonschema"] = "praxo/jsonschema.lua",
-    ["praxo.middleware"] = "praxo/middleware.lua",
-    ["praxo.models"] = "praxo/models.lua",
-    ["praxo.openai_compatible"] = "praxo/openai_compatible.lua",
-    ["praxo.harmovela_sink"] = "praxo/harmovela_sink.lua",
-    ["praxo.adapters.openai_compatible"] = "praxo/adapters/openai_compatible.lua",
-    ["praxo.adapters.anthropic"] = "praxo/adapters/anthropic.lua",
-    ["praxo.adapters.mcp"] = "praxo/adapters/mcp.lua",
-    ["praxo.adapters.gemini"] = "praxo/adapters/gemini.lua",
-    ["praxo.adapters.harmovela_sink"] = "praxo/adapters/harmovela_sink.lua",
-    ["praxo.adapters.otel_sink"] = "praxo/adapters/otel_sink.lua",
-    ["praxo.retriever"] = "praxo/retriever.lua",
-    ["praxo.delegation"] = "praxo/delegation.lua",
-    ["praxo.plugin"] = "praxo/plugin.lua",
-    ["praxo.runtime"] = "praxo/runtime.lua",
-    ["praxo.sse"] = "praxo/sse.lua",
-    ["praxo.toolcall"] = "praxo/toolcall.lua",
+    ["praxo.agent"] = "language/lua/praxo/agent.lua",
+    ["praxo.errors"] = "language/lua/praxo/errors.lua",
+    ["praxo.json"] = "language/lua/praxo/json.lua",
+    ["praxo.jsonschema"] = "language/lua/praxo/jsonschema.lua",
+    ["praxo.middleware"] = "language/lua/praxo/middleware.lua",
+    ["praxo.models"] = "language/lua/praxo/models.lua",
+    ["praxo.openai_compatible"] = "language/lua/praxo/openai_compatible.lua",
+    ["praxo.harmovela_sink"] = "language/lua/praxo/harmovela_sink.lua",
+    ["praxo.adapters.openai_compatible"] = "language/lua/praxo/adapters/openai_compatible.lua",
+    ["praxo.adapters.anthropic"] = "language/lua/praxo/adapters/anthropic.lua",
+    ["praxo.adapters.gemini"] = "language/lua/praxo/adapters/gemini.lua",
+    ["praxo.adapters.http"] = "language/lua/praxo/adapters/http.lua",
+    ["praxo.adapters.mcp"] = "language/lua/praxo/adapters/mcp.lua",
+    ["praxo.adapters.harmovela_sink"] = "language/lua/praxo/adapters/harmovela_sink.lua",
+    ["praxo.adapters.otel_sink"] = "language/lua/praxo/adapters/otel_sink.lua",
+    ["praxo.retriever"] = "language/lua/praxo/retriever.lua",
+    ["praxo.delegation"] = "language/lua/praxo/delegation.lua",
+    ["praxo.plugin"] = "language/lua/praxo/plugin.lua",
+    ["praxo.runtime"] = "language/lua/praxo/runtime.lua",
+    ["praxo.sse"] = "language/lua/praxo/sse.lua",
+    ["praxo.toolcall"] = "language/lua/praxo/toolcall.lua",
   },
 }

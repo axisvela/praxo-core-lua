@@ -1,5 +1,18 @@
 # Lua Core Release Notes
 
+## 0.10.0 - 2026-11-30
+
+Source tag `lua/v0.10.0`.
+
+- Keep API keys out of process arguments and use redirect-safe transport.
+
+## Unreleased
+
+### Security
+
+- Take a deep argument snapshot, compare arguments structurally, and re-check
+  the final allowlist after approval rewrites.
+
 ## 0.9.1 - 2026-11-27
 
 Source tag `lua/v0.9.1`.
