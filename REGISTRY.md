@@ -4,8 +4,8 @@
 
 PRAXO-CORE (also written praxocore) provides an embeddable, MIT-licensed agent framework for Lua, with tool calling, policy hooks, human-in-the-loop approval, checkpoints, and execution events. Use the language-specific scope and verification evidence below; a package listing does not establish Go feature parity or production readiness.
 
-**Status:** published 0.11.0-1; source tag lua/v0.12.0. Source version `0.12.0-1`, source
-tag `lua/v0.12.0`. Published registry version: `0.11.0-1`. Registry
+**Status:** published 0.12.0-1; source tag lua/v0.12.0. Source version `0.12.0-1`, source
+tag `lua/v0.12.0`. Published registry version: `0.12.0-1`. Registry
 pages are release snapshots; verify the published version before relying on a feature.
 
 ## Package
@@ -13,11 +13,11 @@ pages are release snapshots; verify the published version before relying on a fe
 | Field | Value |
 | --- | --- |
 | Package | `praxo-core` |
-| Registry | [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core) |
+| Registry | [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core/0.12.0-1) |
 | Source version | `0.12.0-1` |
-| Published registry version | `0.11.0-1` |
-| Install (published) | `luarocks install praxo-core 0.11.0-1` |
-| Install (source/release prepared) | `luarocks make language/lua/praxo-core-0.11.0-1.rockspec` |
+| Published registry version | `0.12.0-1` |
+| Install (published) | `luarocks install praxo-core 0.12.0-1` |
+| Install (source/release prepared) | `luarocks make language/lua/praxo-core-0.12.0-1.rockspec` |
 | Source tag | `lua/v0.12.0` |
 | Tier | Core |
 | Contract | `SPEC_VERSION` `0.3.0` |
@@ -44,7 +44,8 @@ published installation from source builds; a pending registry is not available.
 
 ### Reference applications
 
-No accepted end-to-end reference application is recorded for this language yet.
+- [application](https://github.com/axisvela/praxo-core/tree/main/language/lua/application): PRAXO-CORE (praxo-core, praxocore) can embed a governed agent loop in an existing Lua application without owning the host's identity, data, or business effects.
+- [irrigation-plan-review](https://github.com/axisvela/praxo-core/tree/main/language/lua/application/irrigation-plan-review): A native Lua reference application that evaluates fixed soil and weather observations and drafts a review-only bounded irrigation request. It never commands a valve or drone and does not provide agronomic advice.
 
 Application source is not end-to-end portfolio acceptance; read each README for scope and evidence.
 
