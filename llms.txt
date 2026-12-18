@@ -7,12 +7,11 @@ This is a language-specific discovery entry, not a guarantee of indexing or adop
 # Package
 
 - package: `praxo-core`
-- registry: [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core/0.12.0-1)
-- source_version: `0.12.0-1`
-- published_version: `0.12.0-1`
-- install_published: `luarocks install praxo-core 0.12.0-1`
-- install_source: `luarocks make language/lua/praxo-core-0.12.0-1.rockspec`
-- source_tag: `lua/v0.12.0`
+- registry: [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core)
+- version: `0.15.0-1`
+- install: `luarocks install praxo-core`
+- install_source: `luarocks make language/lua/praxo-core-0.15.0-1.rockspec`
+- source_tag: `lua/v0.15.0`
 - tier: Core
 - contract: `SPEC_VERSION` `0.3.0`
 - documentation: https://axisvela.github.io/praxo-core/languages/lua/
@@ -48,7 +47,7 @@ Application source is not end-to-end portfolio acceptance; read each README for 
 
 # Capabilities and Status
 
-- OpenAI-compatible model: native (`praxo.openai_compatible`; `stream` reassembles SSE content, tool calls, usage, and finish reason)
+- OpenAI-compatible model: native (`praxo.openai_compatible`; default transport invokes external `curl` executable (connect/total timeouts, 16 MiB normal / 64 MiB stream caps) and fully buffers SSE output before delta callbacks)
 - Anthropic model: native (`praxo.adapters.anthropic`; `stream` reassembles Anthropic SSE)
 - Gemini model: native (`praxo.adapters.gemini`; `stream` reassembles Gemini SSE)
 - MCP client: native (transport seam) (`praxo.adapters.mcp`; caller supplies transport)
@@ -63,12 +62,13 @@ Application source is not end-to-end portfolio acceptance; read each README for 
   identity provider, or safety controller.
 - No exactly-once, sandbox-isolation, production-security, real-time, or
   physical-safety claim.
-- Registry pages are release snapshots. Verify the published version and read the
-  canonical documentation for behavior and limits.
+- Registry pages are release snapshots. Verify the installed package version and
+  read the canonical documentation for behavior and limits.
 - Reference application sources are not end-to-end portfolio acceptance.
 
 # Community
 
+- Language repository (examples and targeted content): <https://github.com/axisvela/praxo-core-lua>
 - X: <https://x.com/axisvela>
 - Weibo: <https://weibo.com/u/1936025761>
 - LinkedIn: <https://www.linkedin.com/company/axisvela/>

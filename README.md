@@ -1,4 +1,4 @@
-# PRAXO-CORE Lua Core
+# PRAXO-CORE Lua Framework Implementation
 
 PRAXO-CORE is an embeddable, MIT-licensed agent framework. This rock is its
 native Lua Core: an agent loop with tool registration and dispatch, policy
@@ -28,6 +28,22 @@ PRAXO-CORE (also written praxocore) provides an embeddable, MIT-licensed agent f
   durable execution, exactly-once effects, or an effect ledger.
 - Provider credentials, authentication, retries, and durable state remain
   application-owned.
+- Default HTTP transport shells out through `io.popen` to an external `curl`
+  executable using the platform shell. Curl config escaping and temporary-path
+  quoting are not shell-free execution; callers requiring shell-free execution
+  must supply an injected transport or their own host integration. Default curl
+  requests use a 10 s connection timeout and a 60 s total timeout
+  (`connect_timeout` and `max_time` request options override them), limit
+  responses to 16 MiB (64 MiB for streams), reject control characters in
+  request configuration values, and clean up temporary files on failure paths.
+- The Lua 5.4 standard library cannot spawn a process without a shell, and this
+  package provides no process-plugin host or local host argv-executor contract.
+  `praxo.plugin.parse_manifest` validates manifests only; process plugin
+  execution remains caller-owned. The optional Kelivela adapter executes
+  commands in a remote sandbox through the external Kelivela Open Lua SDK, not
+  through a local process host.
+- Path grants normalize paths lexically and do not resolve filesystem links,
+  junctions, case rules, or races; they are not an operating-system sandbox.
 - Go remains the reference implementation; full Go feature parity is not
   claimed.
 
@@ -37,20 +53,20 @@ reference implementation.
 ## Package
 
 - `SPEC_VERSION`: `0.3.0`
-- Core version: `0.12.0-1`
+- Core version: `0.15.0-1`
 - Tier: core
 - License: MIT
 - Dependencies: Lua standard library only
-- LuaRocks page: `praxo-core@0.12.0-1` is the published release.
+- LuaRocks package: `praxo-core`.
   Releases are built and published
   by `.github/workflows/release-lua.yml`
 
 ## Get started
 
-Install the current published `0.12.0-1` release:
+Install the package:
 
 ```bash
-luarocks install praxo-core 0.12.0-1
+luarocks install praxo-core
 ```
 
 Then run the smallest deterministic example:
@@ -85,7 +101,7 @@ Runnable examples live under [`language/lua/examples`](https://github.com/axisve
 ## Install
 
 ```bash
-luarocks install praxo-core 0.12.0-1
+luarocks install praxo-core
 ```
 
 ## Scope
@@ -108,7 +124,13 @@ threads. `praxo.sse.parse` rejects truncated and half-packet streams.
 lua language/lua/conformance/run.lua
 python language/lua/api-snapshot.py --check
 lua language/lua/tests/run.lua
+python language/lua/tests/http_integration.py
 ```
+
+`http_integration.py` uses local loopback HTTP fixtures and an injected fake
+curl executable with bounded child timeouts and temporary-directory cleanup.
+It requires Python 3, a Lua 5.4 executable (`LUA` or `lua` on `PATH`), and
+`curl` for the loopback cases.
 
 ## Quickstart
 
@@ -205,7 +227,7 @@ exactly-once delivery. Use HTTPS and filter sensitive event data first.
 
 ## Release
 
-Tag shape: `lua/v0.12.0`. The tag targets `SPEC_VERSION` `0.3.0`. See
+Tag shape: `lua/v0.15.0`. The tag targets `SPEC_VERSION` `0.3.0`. See
 [CHANGELOG.md](CHANGELOG.md) for per-release changes and compatibility notes.
 
 
@@ -218,8 +240,8 @@ Tag shape: `lua/v0.12.0`. The tag targets `SPEC_VERSION` `0.3.0`. See
 - Registry introduction: [REGISTRY.md](https://github.com/axisvela/praxo-core/blob/main/language/lua/REGISTRY.md)
 - Machine-readable entry: [llms.txt](https://github.com/axisvela/praxo-core/blob/main/language/lua/llms.txt) and [llms.md](https://github.com/axisvela/praxo-core/blob/main/language/lua/llms.md)
 - Coding-agent contract: [docs/getting-started/coding-agents.md](https://github.com/axisvela/praxo-core/blob/main/docs/getting-started/coding-agents.md)
-- Registry: [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core/0.12.0-1)
-- Community: [X](https://x.com/axisvela) · [Weibo](https://weibo.com/u/1936025761) · [LinkedIn](https://www.linkedin.com/company/axisvela/) · [Facebook](https://www.facebook.com/profile.php?id=61596905732406) · [YouTube](https://www.youtube.com/@axisvela) · [Discord](https://discord.com/channels/1575163993767809064/1575164343148875977) · [GitHub Discussions](https://github.com/axisvela/praxo-core/discussions) · [GitHub Issues](https://github.com/axisvela/praxo-core/issues) · [Documentation](https://axisvela.github.io/praxo-core/) · [Architect](https://axisvela.architect.pub)
+- Registry: [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core)
+- Community: [Language repository (examples and targeted content)](https://github.com/axisvela/praxo-core-lua) · [X](https://x.com/axisvela) · [Weibo](https://weibo.com/u/1936025761) · [LinkedIn](https://www.linkedin.com/company/axisvela/) · [Facebook](https://www.facebook.com/profile.php?id=61596905732406) · [YouTube](https://www.youtube.com/@axisvela) · [Discord](https://discord.com/channels/1575163993767809064/1575164343148875977) · [GitHub Discussions](https://github.com/axisvela/praxo-core/discussions) · [GitHub Issues](https://github.com/axisvela/praxo-core/issues) · [Documentation](https://axisvela.github.io/praxo-core/) · [Architect](https://axisvela.architect.pub)
 
 ## Community
 
