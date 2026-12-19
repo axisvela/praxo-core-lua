@@ -3,7 +3,7 @@
 - Tier: core
 - SPEC_VERSION: 0.3.0
 
-`lua/v0.1.0` ships the core loop; `lua/v0.15.0` releases the `0.3.0` execution
+`lua/v0.1.0` ships the core loop; `lua/v0.16.0` releases the `0.3.0` execution
 contract. The Core passes all eleven vector groups, its core and execution
 tests, its public API snapshot, and an isolated packaged consumer. `partial`
 marks a surface that covers the vector behavior and common path but not every
@@ -40,6 +40,7 @@ equivalent claim.
 | `agent/middleware.CallLimitMiddleware` | `middleware.call_limit` | parity | P1 |
 | `agent/middleware.FallbackModel` | `middleware.fallback_model` | parity | P1 |
 | `agent/middleware.PIIMiddleware` | `middleware.redact` | parity | P1 |
+| `agent/middleware.PIIRedactedSink` | `runtime.pii_redacted_sink` | parity | P1 |
 | `agent/middleware.StructuredOutput` | `middleware.structured_output` | parity | P1 |
 | `agent/middleware.ToolSelectionMiddleware` | `middleware.tool_selection` | parity | P1 |
 | `agent/hitl.Interrupt` | `models.interrupt` | parity | P2 |
