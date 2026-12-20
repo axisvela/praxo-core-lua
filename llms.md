@@ -8,10 +8,10 @@ This is a language-specific discovery entry, not a guarantee of indexing or adop
 
 - package: `praxo-core`
 - registry: [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core)
-- version: `0.17.0-1`
+- version: `0.18.0-1`
 - install: `luarocks install praxo-core`
-- install_source: `luarocks make language/lua/praxo-core-0.17.0-1.rockspec`
-- source_tag: `lua/v0.17.0`
+- install_source: `luarocks make language/lua/praxo-core-0.18.0-1.rockspec`
+- source_tag: `lua/v0.18.0`
 - tier: Core
 - contract: `SPEC_VERSION` `0.3.0`
 - documentation: https://axisvela.github.io/praxo-core/languages/lua/
@@ -47,7 +47,7 @@ Application source is not end-to-end portfolio acceptance; read each README for 
 
 ## Capabilities and Status
 
-- OpenAI-compatible model: native (`praxo.openai_compatible`; default transport invokes external `curl` executable (connect/total timeouts, 16 MiB normal / 64 MiB stream caps) and fully buffers SSE output before delta callbacks)
+- OpenAI-compatible model: native (`praxo.openai_compatible`; default transport invokes external `curl` executable (connect/total timeouts, 16 MiB normal / 64 MiB stream caps) and delivers SSE deltas incrementally as lines arrive)
 - Anthropic model: native (`praxo.adapters.anthropic`; `stream` reassembles Anthropic SSE)
 - Gemini model: native (`praxo.adapters.gemini`; `stream` reassembles Gemini SSE)
 - MCP client: native (transport seam) (`praxo.adapters.mcp`; caller supplies transport)

@@ -35,7 +35,9 @@ PRAXO-CORE (also written praxocore) provides an embeddable, MIT-licensed agent f
   requests use a 10 s connection timeout and a 60 s total timeout
   (`connect_timeout` and `max_time` request options override them), limit
   responses to 16 MiB (64 MiB for streams), reject control characters in
-  request configuration values, and clean up temporary files on failure paths.
+  request configuration values, deliver SSE delta callbacks incrementally as
+  lines arrive on the default transport, and clean up temporary files on
+  failure paths.
 - The Lua 5.4 standard library cannot spawn a process without a shell, and this
   package provides no process-plugin host or local host argv-executor contract.
   `praxo.plugin.parse_manifest` validates manifests only; process plugin
@@ -53,7 +55,7 @@ reference implementation.
 ## Package
 
 - `SPEC_VERSION`: `0.3.0`
-- Core version: `0.17.0-1`
+- Core version: `0.18.0-1`
 - Tier: core
 - License: MIT
 - Dependencies: Lua standard library only
@@ -227,7 +229,7 @@ exactly-once delivery. Use HTTPS and filter sensitive event data first.
 
 ## Release
 
-Tag shape: `lua/v0.17.0`. The tag targets `SPEC_VERSION` `0.3.0`. See
+Tag shape: `lua/v0.18.0`. The tag targets `SPEC_VERSION` `0.3.0`. See
 [CHANGELOG.md](CHANGELOG.md) for per-release changes and compatibility notes.
 
 

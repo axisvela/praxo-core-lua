@@ -4,8 +4,8 @@
 
 PRAXO-CORE (also written praxocore) provides an embeddable, MIT-licensed agent framework for Lua, with tool calling, policy hooks, human-in-the-loop approval, checkpoints, and execution events. Use the language-specific scope and verification evidence below; a package listing does not establish Go feature parity or production readiness.
 
-**Status:** published on LuaRocks. Current version `0.17.0-1`, source
-tag `lua/v0.17.0`. Registry pages are release snapshots; verify
+**Status:** published on LuaRocks. Current version `0.18.0-1`, source
+tag `lua/v0.18.0`. Registry pages are release snapshots; verify
 the installed package version before relying on a feature.
 
 ## Package
@@ -14,10 +14,10 @@ the installed package version before relying on a feature.
 | --- | --- |
 | Package | `praxo-core` |
 | Registry | [LuaRocks](https://luarocks.org/modules/hanhhuiwen/praxo-core) |
-| Version | `0.17.0-1` |
+| Version | `0.18.0-1` |
 | Install | `luarocks install praxo-core` |
-| Install (source/release prepared) | `luarocks make language/lua/praxo-core-0.17.0-1.rockspec` |
-| Source tag | `lua/v0.17.0` |
+| Install (source/release prepared) | `luarocks make language/lua/praxo-core-0.18.0-1.rockspec` |
+| Source tag | `lua/v0.18.0` |
 | Tier | Core |
 | Contract | `SPEC_VERSION` `0.3.0` |
 | Documentation | https://axisvela.github.io/praxo-core/languages/lua/ |
@@ -60,7 +60,7 @@ Application source is not end-to-end portfolio acceptance; read each README for 
 
 | Adapter | Status | Detail |
 | --- | --- | --- |
-| OpenAI-compatible model | native | `praxo.openai_compatible`; default transport invokes external `curl` executable (connect/total timeouts, 16 MiB normal / 64 MiB stream caps) and fully buffers SSE output before delta callbacks |
+| OpenAI-compatible model | native | `praxo.openai_compatible`; default transport invokes external `curl` executable (connect/total timeouts, 16 MiB normal / 64 MiB stream caps) and delivers SSE deltas incrementally as lines arrive |
 | Anthropic model | native | `praxo.adapters.anthropic`; `stream` reassembles Anthropic SSE |
 | Gemini model | native | `praxo.adapters.gemini`; `stream` reassembles Gemini SSE |
 | MCP client | native (transport seam) | `praxo.adapters.mcp`; caller supplies transport |
