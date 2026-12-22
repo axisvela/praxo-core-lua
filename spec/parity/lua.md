@@ -3,7 +3,7 @@
 - Tier: core
 - SPEC_VERSION: 0.3.0
 
-`lua/v0.1.0` ships the core loop; `lua/v0.19.0` releases the `0.3.0` execution
+`lua/v0.1.0` ships the core loop; `lua/v0.20.0` releases the `0.3.0` execution
 contract. The Core passes all eleven vector groups, its core and execution
 tests, its public API snapshot, and an isolated packaged consumer. `partial`
 marks a surface that covers the vector behavior and common path but not every
@@ -113,7 +113,9 @@ The API generator's default `--check` verifies released `api/0.13.0.txt`.
 the released `VERSION`.
 
 Honest gaps: the Lua Core does not create threads or own a parallel scheduler;
-`max_parallel_tools > 1` uses a bounded batch observer. It does not implement an
+`max_parallel_tools > 1` uses a bounded batch observer, and callers can opt into
+cooperative concurrency through the `batch_invoke` callback, which owns its own
+bounds and ordering. Without that callback, tool calls run sequentially. It does not implement an
 exporter-specific metrics pipeline, durable effects, an effect ledger,
 exactly-once execution, secondary-error storage, execution-deadline
 integration, remote-code handling, or full Go hook parity. These remain
