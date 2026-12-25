@@ -1,0 +1,260 @@
+{
+  "status": "accepted",
+  "targetSpecVersion": "0.4.0",
+  "baseSpecVersion": "0.3.0",
+  "invariants": {
+    "noTagRebinding": true,
+    "existingReleaseBindingsUnchanged": true,
+    "unsupportedRequiredCapabilityRejects": true,
+    "optionalCapabilitiesNotClaimedMustNotRequireSupport": true
+  },
+  "intentionalChanges": [
+    {
+      "id": "mcp-optional-present-mismatch",
+      "area": "portable-configuration",
+      "from030": "Experimental 0.3.0 loaders skipped present optional MCP bindings whose identity or capabilities mismatched.",
+      "in040": "A present mismatched binding rejects before activation even when marked optional; only an absent optional binding may be skipped with a report record.",
+      "migrationAction": "Hosts relying on skip-on-mismatch must declare only genuinely optional, correctly bound servers or omit the declaration before upgrading to 0.4.0 config.",
+      "compatibilityClass": "intentional-capability-tightening"
+    },
+    {
+      "id": "config-nested-nonfinite",
+      "area": "portable-configuration",
+      "from030": "Some pilot experimental loaders did not reject nested non-finite numeric values inside extension config.",
+      "in040": "Claiming the portable configuration capability requires rejecting nested non-finite and overflow numbers during parse.",
+      "migrationAction": "Remove non-finite or overflowing numeric literals from extension config payloads; JSON cannot round-trip them portably.",
+      "compatibilityClass": "intentional-capability-tightening"
+    },
+    {
+      "id": "delegation-governance",
+      "area": "governed-delegation",
+      "from030": "Public SubagentManager implementations manage queued runs without enforcing root-owned shared childRuns/modelCalls/toolCalls budgets, inherited parent policy chains or immutable delegation depth.",
+      "in040": "Claiming governed delegation requires root-owned budgets, mandatory inherited policies, frozen narrowed scope and depth/reset rejection.",
+      "migrationAction": "Hosts adopting the governed delegation capability must supply explicit non-negative budgets and delegable scope and handle budget/depth/scope denials at launch.",
+      "compatibilityClass": "declared-capability-opt-in"
+    },
+    {
+      "id": "mcp-id-grammar",
+      "area": "portable-configuration",
+      "from030": "Go and Python source validators mistakenly applied the extension ID regex to MCP server IDs, rejecting schema-valid IDs such as catalog.v1.",
+      "in040": "MCP IDs follow v1.schema.json; extension IDs keep their stricter namespace rule. Fixed in source under 0.3.0 as a validator bug fix.",
+      "migrationAction": "No migration required for schema-valid documents; documents using IDs outside the schema pattern remain invalid.",
+      "compatibilityClass": "validator-bug-fix"
+    }
+  ],
+  "candidateImplementationClaims": {
+    "Go": {
+      "governance": "supported-public-native",
+      "portable-configuration": "first-party-internal-host",
+      "governed-delegation": "first-party-internal-host"
+    },
+    "Python": {
+      "governance": "supported-public-native",
+      "portable-configuration": "first-party-internal-host",
+      "governed-delegation": "first-party-internal-host"
+    },
+    "TypeScript": {
+      "governance": "supported-public-native",
+      "portable-configuration": "not-claimed",
+      "governed-delegation": "not-claimed"
+    },
+    "Java": {
+      "governance": "supported-public-native",
+      "portable-configuration": "not-claimed",
+      "governed-delegation": "not-claimed"
+    },
+    "Rust": {
+      "governance": "supported-public-native",
+      "portable-configuration": "supported-public-native",
+      "governed-delegation": "supported-public-native"
+    },
+    "C#": {
+      "governance": "supported-public-native",
+      "portable-configuration": "supported-public-native",
+      "governed-delegation": "supported-public-native"
+    },
+    "C": {
+      "governance": "supported-public-native",
+      "portable-configuration": "supported-public-native",
+      "governed-delegation": "supported-public-native"
+    },
+    "PHP": {
+      "governance": "supported-public-native",
+      "portable-configuration": "supported-public-native",
+      "governed-delegation": "supported-public-native"
+    },
+    "Ruby": {
+      "governance": "supported-public-native",
+      "portable-configuration": "supported-public-native",
+      "governed-delegation": "supported-public-native"
+    },
+    "Lua": {
+      "governance": "supported-public-native",
+      "portable-configuration": "supported-public-native",
+      "governed-delegation": "supported-public-native"
+    }
+  },
+  "publicSurfaceGate": "Original gate: a release may be bound to 0.4.0 only after its claimed capabilities have supported native entry points, complete native and artifact acceptance, and an updated runner inventory; unclaimed optional capabilities are never required. Resolution recorded at activation review: public external release claims for all four 0.4.0-bound release tags are limited to governance, which is exposed through supported public Agent entry points in Go, Python, TypeScript and Java. Portable configuration and governed delegation have complete native and packaged-artifact acceptance and are claimed and consumed by first-party praxo-core through language/go/internal/praxohost and language/python/praxo/_candidate_host.py. They remain non-public external SDK surface (Go internal/, Python underscore modules) and are therefore not claimed in publicReleaseClaims of external release tags; public Go pkg/... APIs, public SubagentManager and legacy 0.3.0 config loaders are unchanged. Batch-2 expansion (Rust, C#, C, PHP, Ruby, Lua): these six SDKs expose public native entry points for 0.4.0 configuration, governed delegation and governance, verified natively and from packaged artifacts, so their planned 0.4.0 release tags claim all three capabilities in publicReleaseClaims. Original 0.4.0 claimants (Go, Python, TypeScript, Java) keep their original activation-scope releaseClaims unchanged; TypeScript and Java remain not-claimed for portable configuration and governed delegation.",
+  "consumer": {
+    "owner": "praxo-core",
+    "kind": "first-party-framework-runtime",
+    "namedConsumerRequirement": "satisfied-by-first-party-owner",
+    "externalAdoptionRequiredForActivation": false,
+    "externalAdoptionStatus": "pending"
+  },
+  "activatedSpecVersion": "0.4.0",
+  "releaseClaims": {
+    "Go": {
+      "releaseTag": "go/v2.24.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": false,
+        "governed-delegation": false
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      }
+    },
+    "Python": {
+      "releaseTag": "python/v0.26.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": false,
+        "governed-delegation": false
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      }
+    },
+    "TypeScript": {
+      "releaseTag": "typescript/v0.26.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": false,
+        "governed-delegation": false
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": false,
+        "governed-delegation": false
+      }
+    },
+    "Java": {
+      "releaseTag": "java/v0.26.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": false,
+        "governed-delegation": false
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": false,
+        "governed-delegation": false
+      }
+    },
+    "Rust": {
+      "releaseTag": "rust/v0.26.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      }
+    },
+    "C#": {
+      "releaseTag": "csharp/v0.24.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      }
+    },
+    "C": {
+      "releaseTag": "c/v0.29.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      }
+    },
+    "PHP": {
+      "releaseTag": "php/v0.26.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      }
+    },
+    "Ruby": {
+      "releaseTag": "ruby/v0.25.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      }
+    },
+    "Lua": {
+      "releaseTag": "lua/v0.22.0",
+      "publicReleaseClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      },
+      "firstPartyPraxoCoreClaims": {
+        "governance": true,
+        "portable-configuration": true,
+        "governed-delegation": true
+      }
+    }
+  },
+  "batch2Expansion": {
+    "languages": [
+      "Rust",
+      "C#",
+      "C",
+      "PHP",
+      "Ruby",
+      "Lua"
+    ],
+    "specVersion": "0.4.0",
+    "plannedSourceTags": {
+      "Rust": "rust/v0.26.0",
+      "C#": "csharp/v0.24.0",
+      "C": "c/v0.29.0",
+      "PHP": "php/v0.26.0",
+      "Ruby": "ruby/v0.25.0",
+      "Lua": "lua/v0.22.0"
+    },
+    "publicSurfaceGate": "supported-public-native-entry-points-verified-natively-and-from-packaged-artifacts",
+    "sourceTagsPlannedNotPushed": true,
+    "registryPublicationPerformed": false
+  }
+}

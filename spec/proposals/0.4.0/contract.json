@@ -1,0 +1,388 @@
+{
+  "schema": 1,
+  "status": "active",
+  "baseSpecVersion": "0.3.0",
+  "targetSpecVersion": "0.4.0",
+  "components": [
+    {
+      "id": "governance",
+      "applicability": "governed-tool-execution",
+      "requirements": [
+        "GOV4-01",
+        "GOV4-02",
+        "GOV4-03"
+      ],
+      "fixtures": [
+        "spec/proposals/governance/v1.json"
+      ],
+      "nativeAcceptance": "complete",
+      "artifactAcceptance": "complete",
+      "claimedBy": [
+        "Go",
+        "Python",
+        "TypeScript",
+        "Java",
+        "Rust",
+        "C#",
+        "C",
+        "PHP",
+        "Ruby",
+        "Lua"
+      ],
+      "notClaimedBy": [],
+      "claimScope": "supported-public-agent-api",
+      "publicReleaseClaimedBy": [
+        "Go",
+        "Python",
+        "TypeScript",
+        "Java",
+        "Rust",
+        "C#",
+        "C",
+        "PHP",
+        "Ruby",
+        "Lua"
+      ],
+      "sourceEvidence": {
+        "Rust": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/rust/tests/governance_v1.rs"
+          ]
+        },
+        "C#": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/csharp/Praxo.Tests/Spec04GovernanceChecks.cs"
+          ]
+        },
+        "C": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/c/tests/test_governance_v1.c"
+          ]
+        },
+        "PHP": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/php/tests/contract04_governance.php"
+          ]
+        },
+        "Ruby": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/ruby/tests/contract04_governance_test.rb"
+          ]
+        },
+        "Lua": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/lua/tests/contract04_governance_test.lua"
+          ]
+        }
+      }
+    },
+    {
+      "id": "portable-configuration",
+      "applicability": "declared-capability",
+      "requirements": [
+        "CONFIG4-01",
+        "CONFIG4-02",
+        "CONFIG4-03",
+        "CONFIG4-04",
+        "MCP4-01",
+        "MCP4-02",
+        "MCP4-03"
+      ],
+      "fixtures": [
+        "spec/proposals/portable-config/v1.schema.json",
+        "spec/proposals/portable-config/fixtures/manifest.json",
+        "spec/proposals/portable-config/strict-numeric/manifest.json",
+        "spec/proposals/portable-config/fixtures/mcp-manifest.json",
+        "spec/proposals/portable-config/fixtures/mcp-fake-server-contract.json",
+        "spec/proposals/0.4.0/configuration.json"
+      ],
+      "sourceEvidence": {
+        "go": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/go/internal/portableconfig/candidate_test.go",
+            "language/go/internal/portableconfig/candidate_vectors_test.go",
+            "language/go/internal/portableconfig/candidate_lifecycle_test.go",
+            "language/go/internal/portableconfig/candidate_deadline_test.go",
+            "language/go/tests/portable-config/lifecycle/lifecycle_test.go"
+          ]
+        },
+        "python": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/python/tests/test_portable_candidate.py",
+            "language/python/tests/test_portable_candidate_lifecycle.py",
+            "language/python/tests/test_portable_candidate_mcp.py"
+          ]
+        },
+        "Rust": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/rust/tests/config04_manifest.rs",
+            "language/rust/tests/config04_mcp_cases.rs",
+            "language/rust/tests/config04_lifecycle.rs"
+          ]
+        },
+        "C#": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/csharp/Praxo.Tests/Spec04ConfigVectorChecks.cs",
+            "language/csharp/Praxo.Tests/Spec04ConfigLifecycleChecks.cs",
+            "language/csharp/Praxo.Tests/Spec04ConfigTestSupport.cs"
+          ]
+        },
+        "C": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/c/tests/test_config04.c",
+            "language/c/tests/test_config04_parser.c",
+            "language/c/tests/test_config04_lifecycle.c",
+            "language/c/tests/test_config04_lifecycle_cleanup.c"
+          ]
+        },
+        "PHP": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/php/tests/contract04_config.php",
+            "language/php/tests/contract04_lifecycle.php",
+            "language/php/tests/contract04_support.php"
+          ]
+        },
+        "Ruby": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/ruby/tests/contract04_config_test.rb",
+            "language/ruby/tests/contract04_lifecycle_test.rb",
+            "language/ruby/tests/contract04_support.rb"
+          ]
+        },
+        "Lua": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/lua/tests/contract04_config_test.lua",
+            "language/lua/tests/contract04_lifecycle_test.lua",
+            "language/lua/tests/contract04_support.lua"
+          ]
+        }
+      },
+      "nativeAcceptance": "complete",
+      "artifactAcceptance": "complete",
+      "claimedBy": [
+        "Go",
+        "Python",
+        "Rust",
+        "C#",
+        "C",
+        "PHP",
+        "Ruby",
+        "Lua"
+      ],
+      "notClaimedBy": [
+        "TypeScript",
+        "Java"
+      ],
+      "claimScope": "first-party-internal-host-and-supported-public-native",
+      "publicReleaseClaimedBy": [
+        "Rust",
+        "C#",
+        "C",
+        "PHP",
+        "Ruby",
+        "Lua"
+      ]
+    },
+    {
+      "id": "governed-delegation",
+      "applicability": "declared-capability",
+      "requirements": [
+        "DELEG4-01",
+        "DELEG4-02",
+        "DELEG4-03",
+        "DELEG4-04",
+        "DELEG4-05",
+        "DELEG4-06"
+      ],
+      "fixtures": [
+        "spec/proposals/0.4.0/delegation.json"
+      ],
+      "sourceEvidence": {
+        "go": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/go/internal/governeddelegation/node_test.go",
+            "language/go/internal/governeddelegation/call_test.go",
+            "language/go/internal/governeddelegation/input_test.go",
+            "language/go/internal/governeddelegation/manager_test.go",
+            "language/go/internal/governeddelegation/native_vectors_test.go"
+          ]
+        },
+        "python": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/python/tests/test_delegation_candidate.py",
+            "language/python/tests/test_delegation_candidate_vectors.py"
+          ]
+        },
+        "Rust": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/rust/tests/contract04_delegation.rs",
+            "language/rust/tests/contract04_delegation_agent.rs",
+            "language/rust/tests/contract04_delegation_agent_more.rs"
+          ]
+        },
+        "C#": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/csharp/Praxo.Tests/Spec04DelegationInputChecks.cs",
+            "language/csharp/Praxo.Tests/Spec04DelegationVectorChecks.cs",
+            "language/csharp/Praxo.Tests/Spec04DelegationAgentChecks.cs"
+          ]
+        },
+        "C": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/c/tests/test_delegation04.c",
+            "language/c/tests/test_delegation04_agent.c"
+          ]
+        },
+        "PHP": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/php/tests/contract04_delegation.php",
+            "language/php/tests/contract04_delegation_agent.php"
+          ]
+        },
+        "Ruby": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/ruby/tests/contract04_delegation_test.rb",
+            "language/ruby/tests/contract04_package_test.rb"
+          ]
+        },
+        "Lua": {
+          "status": "native-acceptance-complete",
+          "nativeTests": [
+            "language/lua/tests/contract04_delegation_test.lua"
+          ]
+        }
+      },
+      "nativeAcceptance": "complete",
+      "artifactAcceptance": "complete",
+      "claimedBy": [
+        "Go",
+        "Python",
+        "Rust",
+        "C#",
+        "C",
+        "PHP",
+        "Ruby",
+        "Lua"
+      ],
+      "notClaimedBy": [
+        "TypeScript",
+        "Java"
+      ],
+      "claimScope": "first-party-internal-host-and-supported-public-native",
+      "publicReleaseClaimedBy": [
+        "Rust",
+        "C#",
+        "C",
+        "PHP",
+        "Ruby",
+        "Lua"
+      ]
+    }
+  ],
+  "activation": {
+    "runnerInventories": "complete",
+    "versionIsolation": "complete",
+    "errorMappings": "complete",
+    "releaseBindings": "complete",
+    "migrationReview": "complete"
+  },
+  "preparation": {
+    "frozenContractDirectories": [
+      "spec/vectors-0.3.0",
+      "spec/wire-0.3.0",
+      "spec/execution-0.3.0"
+    ],
+    "isolationChecker": "scripts/checks/check_contract_isolation.py",
+    "errorMappingProposal": "spec/proposals/0.4.0/errors.json",
+    "runnerInventoryProposal": "spec/proposals/0.4.0/runners.json",
+    "migrationProposal": "spec/proposals/0.4.0/migration.json",
+    "privateArtifactChecks": [
+      "scripts/consumers/go/test_go_candidate_artifact.py",
+      "scripts/consumers/python/test_python_candidate_artifact.py"
+    ],
+    "governanceArtifactChecks": [
+      "scripts/consumers/typescript/test_typescript_governance_artifact.py",
+      "scripts/consumers/java/test_java_governance_artifact.py"
+    ],
+    "configManifest": "spec/proposals/0.4.0/config-manifest.json",
+    "governanceVectors": "spec/proposals/governance/v1.json",
+    "firstPartyConsumerOwner": "praxo-core",
+    "firstPartyHostSources": [
+      "language/go/internal/praxohost/host.go",
+      "language/python/praxo/_candidate_host.py"
+    ]
+  },
+  "consumer": {
+    "owner": "praxo-core",
+    "kind": "first-party-framework-runtime",
+    "namedConsumerRequirement": "satisfied-by-first-party-owner",
+    "externalAdoptionRequiredForActivation": false,
+    "externalAdoptionStatus": "pending"
+  },
+  "activatedOn": "2026-12-24",
+  "releaseBindingPolicy": {
+    "mode": "additive-new-source-tags-only",
+    "newGroupSpecVersion": "0.4.0",
+    "newSourceTags": {
+      "Go": "go/v2.24.0",
+      "Python": "python/v0.26.0",
+      "TypeScript": "typescript/v0.26.0",
+      "Java": "java/v0.26.0",
+      "Rust": "rust/v0.26.0",
+      "C#": "csharp/v0.24.0",
+      "C": "c/v0.29.0",
+      "PHP": "php/v0.26.0",
+      "Ruby": "ruby/v0.25.0",
+      "Lua": "lua/v0.22.0"
+    },
+    "priorGroupsUnchanged": true,
+    "gitTagsCreatedInActivationChange": false,
+    "registryPublicationPerformedByActivation": false
+  },
+  "batch2Expansion": {
+    "languages": [
+      "Rust",
+      "C#",
+      "C",
+      "PHP",
+      "Ruby",
+      "Lua"
+    ],
+    "specVersion": "0.4.0",
+    "publicReleaseClaimsAllThree": [
+      "Rust",
+      "C#",
+      "C",
+      "PHP",
+      "Ruby",
+      "Lua"
+    ],
+    "notClaimedUnchanged": [
+      "TypeScript",
+      "Java"
+    ],
+    "sourceTagsPlannedNotPushed": true,
+    "registryPublicationPerformed": false
+  }
+}
